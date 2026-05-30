@@ -2,7 +2,7 @@
 
 Welcome to my submission for the Software Intern Assignment! This is a full-stack data processing and visualization dashboard built to monitor telemetry and camera data from an underwater robotic vehicle. 
 
-🚀 **[Try the Live Dashboard Here](VERCEL_LINK_HERE)** 🎥 **[Watch the Video Walkthrough](VIDEO_LINK_HERE)**
+🚀 **[Try the Live Dashboard Here](https://assignment-heronics.vercel.app/)** 🎥 **[Watch the Video Walkthrough](VIDEO_LINK_HERE)**
 
 ## 📖 The Project
 Behind the scenes, Python handles the heavy mathematical calculations, calculating spherical distances and aligning imperfect timestamps. On the frontend, a React dashboard brings that data to life, allowing users to interact through the vehicle's mission path and view synchronized camera frames in real-time.
@@ -48,8 +48,8 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 # Run the scripts from the root directory
-python task1_telemetry/task1.py
-python task2_sync/task2.py
+python task_1/task1.py
+python task_2/task2.py
 ```
 
 Updating the Dataset (Architecture Note)
@@ -59,7 +59,7 @@ If you modify or replace the raw CSV files in the data/ folder, you will need to
 To boot up the React application locally:
 
 ```bash
-cd task3_dashboard
+cd task3
 npm install
 npm run dev
 ```

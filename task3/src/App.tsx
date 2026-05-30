@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Polyline, CircleMarker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -25,7 +25,32 @@ function getMarkerColor(point: TelemetryPoint, selectedPoint: TelemetryPoint | n
 }
 
 export default function App() {
-  const [selectedPoint, setSelectedPoint] = useState<TelemetryPoint | null>(null);
+  // Track the INDEX of the selected point to allow scrubbing and playback
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  // Derived state: Get the actual point data based on the index
+  const selectedPoint = selectedIndex !== null ? (syncData[selectedIndex] as TelemetryPoint) : null;
+
+  // The Playback Engine
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval>;
+    
+    if (isPlaying) {
+      interval = setInterval(() => {
+        setSelectedIndex((prevIndex) => {
+          if (prevIndex === null) return 0;
+          if (prevIndex >= syncData.length - 1) {
+            setIsPlaying(false);
+            return prevIndex;
+          }
+          return prevIndex + 1;
+        });
+      }, 1000); // 1000ms = 1 second per telemetry frame
+    }
+    
+    return () => clearInterval(interval);
+  }, [isPlaying]);
 
   const trajectoryCoords = syncData.map(
     (point) => [point.Latitude, point.Longitude] as [number, number]
@@ -61,7 +86,10 @@ export default function App() {
                   fillOpacity: 1
                 }}
                 eventHandlers={{
-                  click: () => setSelectedPoint(point as TelemetryPoint),
+                  click: () => {
+                    setSelectedIndex(index);
+                    setIsPlaying(false); // Pause playback if user manually clicks a point
+                  },
                 }}
               />
             );
@@ -107,6 +135,35 @@ export default function App() {
           </div>
         </div>
 
+        {/* Playback Controls */}
+        <div className="bg-[#2a2a2a] p-4 rounded-md mb-3 border border-[#444]">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-sm text-[#90caf9]">Mission Playback</h3>
+            <button
+              onClick={() => setIsPlaying(!isPlaying)}
+              className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1 rounded text-xs font-bold transition-colors"
+            >
+              {isPlaying ? "⏸ Pause" : "▶️ Play"}
+            </button>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max={syncData.length - 1}
+            value={selectedIndex !== null ? selectedIndex : 0}
+            onChange={(e) => {
+              setSelectedIndex(Number(e.target.value));
+              setIsPlaying(false); // Pause if user actively scrubs the timeline
+            }}
+            className="w-full h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
+          />
+          <div className="text-right text-[#aaa] text-xs mt-2 font-mono">
+             {selectedIndex !== null 
+               ? new Date(syncData[selectedIndex].Timestamp).toLocaleTimeString() 
+               : "--:--:--"}
+          </div>
+        </div>
+
         {/* Map legend */}
         <div className="flex gap-4 text-xs mt-3">
           <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500 mr-1" />Start</span>
@@ -119,7 +176,7 @@ export default function App() {
 
         {!selectedPoint ? (
           <div className="mt-5 text-[#aaa]">
-            <p>Select a point on the trajectory to view mission telemetry and synchronized camera data.</p>
+            <p>Select a point on the trajectory or press play to view mission telemetry and synchronized camera data.</p>
             <p className="mt-3"><strong>Start:</strong> {startPoint.Latitude.toFixed(5)}, {startPoint.Longitude.toFixed(5)}</p>
             <p><strong>End:</strong> {endPoint.Latitude.toFixed(5)}, {endPoint.Longitude.toFixed(5)}</p>
           </div>
@@ -127,7 +184,7 @@ export default function App() {
           <div className="mt-5">
             <h3 className="font-semibold text-base mb-2">Current Vehicle Status</h3>
             <ul className="list-none p-0 leading-loose text-sm">
-              <li><strong>Timestamp:</strong> {new Date(selectedPoint.Timestamp).toLocaleTimeString()}</li>
+              <li><strong>Timestamp:</strong> <span className="font-mono">{new Date(selectedPoint.Timestamp).toLocaleTimeString()}</span></li>
               <li><strong>Latitude:</strong> {selectedPoint.Latitude.toFixed(6)}</li>
               <li><strong>Longitude:</strong> {selectedPoint.Longitude.toFixed(6)}</li>
               <li><strong>Depth:</strong> {selectedPoint.Depth} m</li>
@@ -141,9 +198,9 @@ export default function App() {
               <img
                src={`/frames/${selectedPoint.Image}`}
                 alt={selectedPoint.Image}
-                className="w-full rounded"
+                className="w-full rounded transition-opacity duration-300"
               />
-              <p className="text-center text-xs text-[#aaa] mt-2">
+              <p className="text-center text-xs text-[#aaa] mt-2 font-mono">
                 {selectedPoint.Image} — Sync Δt: {selectedPoint.Time_Diff_ms}ms
               </p>
             </div>
