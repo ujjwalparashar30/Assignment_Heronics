@@ -2,7 +2,7 @@
 
 Welcome to my submission for the Software Intern Assignment! This is a full-stack data processing and visualization dashboard built to monitor telemetry and camera data from an underwater robotic vehicle. 
 
-🚀 **[Try the Live Dashboard Here](https://assignment-heronics.vercel.app/)** 🎥 **[Watch the Video Walkthrough](VIDEO_LINK_HERE)**
+🚀 **[Try the Live Dashboard Here](https://assignment-heronics.vercel.app/)** 🎥 **[Watch the Video Walkthrough](https://drive.google.com/file/d/1PiDTraU5Vfl5CL1ZS2bY6IGmEzgbeCVx/view?usp=sharing)**
 
 ## 📖 The Project
 Behind the scenes, Python handles the heavy mathematical calculations, calculating spherical distances and aligning imperfect timestamps. On the frontend, a React dashboard brings that data to life, allowing users to interact through the vehicle's mission path and view synchronized camera frames in real-time.
